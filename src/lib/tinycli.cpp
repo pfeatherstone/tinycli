@@ -46,18 +46,31 @@ namespace tinycli
             // Check if option has already been visited
             if (optseen[pos])
                 return {option_already_set, {}, fmt(opt.long_option, " : already visited")};
+        
+            // If flag, simply set
+            if (opt.num_args == 0)
+            {
+                std::errc res = opt.assign({}, opt.target);
+                if (res != std::errc{})
+                    return {option_assign_error_errc, res, fmt(opt.long_option, " : ", std::make_error_code(res).message())};
+            }
+            // If option, parse
+            else
+            {
+                // Check enough args follow option
+                if (opt.num_args > argc - i - 1)
+                    return {option_missing_value, {}, fmt(opt.long_option, " : missing value")};
 
-            // If this is an option, check there is an arg that follows for the value
-            if (!(i < (argc-1)))
-                return {option_missing_value, {}, fmt(opt.long_option, " : missing value")};
-
-            // Try set value
-            std::errc res = opt.assign(argv[i+1], opt.target);
-            if (res != std::errc{})
-                return {option_assign_error_errc, res, fmt(opt.long_option, " : ", std::make_error_code(res).message())};
+                for (size_t k{}; k < opt.num_args ; ++k)
+                {
+                    // Try set value
+                    std::errc res = opt.assign(argv[++i], opt.target);
+                    if (res != std::errc{})
+                        return {option_assign_error_errc, res, fmt(opt.long_option, " : ", std::make_error_code(res).message())};
+                }
+            }            
 
             optseen[pos] = true;
-            ++i;
         }
 
         // Check for required options not set

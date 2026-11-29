@@ -29,11 +29,12 @@ namespace tinycli
 
         struct option
         {
-            std::string_view    long_option{};
-            std::string_view    description{};
-            void*               target{};
-            bool                is_required{};
-            setter              assign{nullptr};
+            std::string_view    long_option;
+            std::string_view    description;
+            void*               target;
+            bool                is_required;
+            size_t              num_args;
+            setter              assign;
         };                    
     }
 
@@ -104,6 +105,7 @@ namespace tinycli
             .description = description,
             .target      = &value,
             .is_required = is_required,
+            .num_args    = 1,
             .assign = [] (std::string_view arg, void* target) -> std::errc
             {
                 T& value = *static_cast<T*>(target);
@@ -128,14 +130,28 @@ namespace tinycli
 
 //----------------------------------------------------------------------------------------------------------------
 
-    // inline details::option flag (
-    //     std::string_view long_option,
-    //     bool&            value,
-    //     std::string_view description
-    // )
-    // {
+    inline details::option flag (
+        std::string_view long_option,
+        bool&            value,
+        std::string_view description
+    )
+    {
+        using namespace details;
 
-    // }
+        return {
+            .long_option = long_option,
+            .description = description,
+            .target      = &value,
+            .is_required = false,
+            .num_args    = 0,
+            .assign      = [] (std::string_view, void* target) -> std::errc 
+            {
+                bool& value = *static_cast<bool*>(target);
+                value = true;
+                return {};
+            }
+        };
+    }
 
 //----------------------------------------------------------------------------------------------------------------
 
