@@ -29,12 +29,12 @@ namespace tinycli
 
         struct option
         {
-            std::string_view    long_option;
-            std::string_view    description;
-            void*               target;
-            bool                is_required;
-            size_t              num_args;
-            setter              assign;
+            std::string_view    long_option{};
+            std::string_view    description{};
+            void*               target{};
+            bool                is_required{};
+            size_t              num_args{};
+            setter              assign{};
         };                    
     }
 
@@ -118,11 +118,13 @@ namespace tinycli
 
                 else
                 {
+                    T parsed{};
                     const auto end       = arg.data() + arg.size();
-                    const auto [ptr, ec] = std::from_chars(arg.data(), end, value);
+                    const auto [ptr, ec] = std::from_chars(arg.data(), end, parsed);
                     if (ec != std::errc{}) return ec;
                     else if (ptr != end)   return std::errc::invalid_argument;
-                    else                   return std::errc{};
+                    value = parsed;
+                    return {};
                 }
             }
         };

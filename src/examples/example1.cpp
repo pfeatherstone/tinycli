@@ -43,12 +43,12 @@ int main(int argc, const char* const argv[])
     auto res = tinycli::parse(argc, argv, options);
     if (res.code == tinycli::help)
     {
-        printf("Called for help\n");
+        printf("%s\n", tinycli::docs("example1", options).c_str());
         return 0;
     }
     else if (res.code)
     {
-        printf("%s\n", res.error_message.c_str());
+        printf("%s\n%s\n", res.error_message.c_str(), tinycli::docs("example1", options).c_str());
         return 1;
     }
 

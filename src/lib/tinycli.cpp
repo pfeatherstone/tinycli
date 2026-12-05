@@ -1,3 +1,4 @@
+#include <iomanip>
 #include <vector>
 #include <sstream>
 #include <algorithm>
@@ -79,6 +80,30 @@ namespace tinycli
                 return {option_required_missing, {}, fmt(options[i].long_option, " : missing")};
 
         return {none, {}, ""};
+    }
+
+//----------------------------------------------------------------------------------------------------------------
+
+    std::string docs (
+        std::string_view                 description,
+        std::span<const details::option> options
+    )
+    {
+        size_t maxsize{};
+        for (const auto& opt : options)
+            maxsize = std::max(maxsize, opt.long_option.size());
+        
+        std::ostringstream ss;
+        ss << "Usage : " << description << "\n\n";
+        
+        ss << std::left;
+        for (const auto& opt : options)
+            ss << std::setw(static_cast<int>(maxsize + 4))
+               << opt.long_option 
+               << ": " 
+               << opt.description << '\n';
+
+        return ss.str();
     }
 
 //----------------------------------------------------------------------------------------------------------------
