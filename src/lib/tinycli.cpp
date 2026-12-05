@@ -49,7 +49,7 @@ namespace tinycli
                 return {option_already_set, {}, fmt(opt.long_option, " : already visited")};
         
             // If flag, simply set
-            if (opt.num_args == 0)
+            if (opt.is_flag)
             {
                 std::errc res = opt.assign({}, opt.target);
                 if (res != std::errc{})
@@ -59,16 +59,13 @@ namespace tinycli
             else
             {
                 // Check enough args follow option
-                if (opt.num_args > argc - i - 1)
+                if ((i+1) >= argc)
                     return {option_missing_value, {}, fmt(opt.long_option, " : missing value")};
 
-                for (size_t k{}; k < opt.num_args ; ++k)
-                {
-                    // Try set value
-                    std::errc res = opt.assign(argv[++i], opt.target);
-                    if (res != std::errc{})
-                        return {option_assign_error_errc, res, fmt(opt.long_option, " : ", std::make_error_code(res).message())};
-                }
+                // Try set value
+                std::errc res = opt.assign(argv[++i], opt.target);
+                if (res != std::errc{})
+                    return {option_assign_error_errc, res, fmt(opt.long_option, " : ", std::make_error_code(res).message())};
             }            
 
             optseen[pos] = true;
@@ -100,7 +97,7 @@ namespace tinycli
         for (const auto& opt : options)
             ss << std::setw(static_cast<int>(maxsize + 4))
                << opt.long_option 
-               << ": " 
+               << " " 
                << opt.description << '\n';
 
         return ss.str();

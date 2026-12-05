@@ -3,16 +3,17 @@
 
 int main(int argc, const char* const argv[])
 {
-    std::string uri{"local:"};
-    std::string sdr_profile_bin;
-    std::string sdr_profile_json;
-    bool        enable_lna{false};
-    double      gain_db{34.0};
-    double      freq_hz{351e6};
-    bool        enable_lp{false};
-    std::string ip;
-    int         port{};
-    int         protocol{};
+    std::string         uri{"local:"};
+    std::string         sdr_profile_bin;
+    std::string         sdr_profile_json;
+    bool                enable_lna{false};
+    double              gain_db{34.0};
+    double              freq_hz{351e6};
+    std::vector<size_t> channels;
+    bool                enable_lp{false};
+    std::string         ip;
+    int                 port{};
+    int                 protocol{};
 
     const std::array options = {
         tinycli::value("--uri",      uri,              "SDR URI"),
@@ -22,6 +23,7 @@ int main(int argc, const char* const argv[])
         tinycli::value("--freq",     freq_hz,          "Frequency in Hz"),
         tinycli::value("--gain",     gain_db,          "Gain dB"),
         tinycli::flag ("--lna",      enable_lna,       "Enable low noise amplifier"),
+        tinycli::value("--channels", channels,         "RX channels"),
         tinycli::value("--ip",       ip,               "Destination IP", true),
         tinycli::value("--port",     port,             "Destination port", true),
         tinycli::value("--protocol", protocol,         "Network protocol/codec", true)
