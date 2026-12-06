@@ -1,10 +1,14 @@
 #pragma once
 
+#include <concepts>
+#include <system_error>
+#include <utility>
 #include <string>
 #include <string_view>
 #include <span>
-#include <charconv>
 #include <vector>
+#include <charconv>
+#include <optional>
 
 namespace tinycli
 {
@@ -30,12 +34,13 @@ namespace tinycli
 
         struct option
         {
-            std::string_view    long_option{};
-            std::string_view    description{};
-            void*               target{};
-            bool                is_required{};
-            bool                is_flag{};
-            setter              assign{};
+            std::optional<char>             short_option{std::nullopt};
+            std::optional<std::string_view> long_option{std::nullopt};
+            std::string_view                description{};
+            void*                           target{};
+            bool                            is_required{};
+            bool                            is_flag{};
+            setter                          assign{};
         };                    
     }
 
@@ -50,26 +55,30 @@ namespace tinycli
 //----------------------------------------------------------------------------------------------------------------
 
     template<value_type T> 
-    details::option value (
-        std::string_view long_option, 
-        T&               value, 
-        std::string_view description, 
-        bool             is_required=false
-    );
+    details::option value(char short_option, T& value, std::string_view description, bool is_required=false);
 
-    details::option flag (
-        std::string_view long_option,
-        bool&            value,
-        std::string_view description
-    );
+    template<value_type T> 
+    details::option value(std::string_view long_option, T& value, std::string_view description, bool is_required=false);
 
-    template<value_type T>
-    details::option value (
-        std::string_view long_option,
-        std::vector<T>&  values,
-        std::string_view description, 
-        bool             is_required=false
-    );
+    template<value_type T> 
+    details::option value(char short_option, std::string_view long_option, T& value, std::string_view description, bool is_required=false);
+
+//----------------------------------------------------------------------------------------------------------------
+
+    template<value_type T> 
+    details::option value(char short_option, std::vector<T>& value, std::string_view description, bool is_required=false);
+
+    template<value_type T> 
+    details::option value(std::string_view long_option, std::vector<T>& value, std::string_view description, bool is_required=false);
+
+    template<value_type T> 
+    details::option value(char short_option, std::string_view long_option, std::vector<T>& value, std::string_view description, bool is_required=false);
+
+//----------------------------------------------------------------------------------------------------------------
+
+    details::option flag(char short_option, bool& value, std::string_view description);
+    details::option flag(std::string_view long_option, bool& value, std::string_view description);
+    details::option flag(char short_option, std::string_view long_option, bool& value, std::string_view description);
 
 //----------------------------------------------------------------------------------------------------------------
 
@@ -99,27 +108,24 @@ namespace tinycli
 //----------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------
 
-    template<value_type T> 
-    inline details::option value (
-        std::string_view long_option, 
-        T&               value, 
-        std::string_view description, 
-        bool             is_required
-    )
+    namespace details
     {
-        using namespace details;
-
-        return {
-            .long_option = long_option,
-            .description = description,
-            .target      = &value,
-            .is_required = is_required,
-            .is_flag     = false,
-            .assign = [] (std::string_view arg, void* target) -> std::errc
+        template<class T> 
+        inline option value(option opt, T& value)
+        {
+            opt.target  = &value;
+            opt.is_flag = std::same_as<T,bool>;
+            opt.assign  = [] (std::string_view arg, void* target) -> std::errc
             {
                 auto& value = *static_cast<T*>(target);
 
-                if constexpr (std::convertible_to<T, std::string_view>)
+                if constexpr (std::same_as<T, bool>)
+                {
+                    value = true;
+                    return {};
+                }
+
+                else if constexpr (std::convertible_to<T, std::string_view>)
                 {
                     value = arg;
                     return {};
@@ -135,54 +141,17 @@ namespace tinycli
                     value = parsed;
                     return {};
                 }
-            }
-        };
-    }
+            };
 
-//----------------------------------------------------------------------------------------------------------------
+            return opt;
+        }
 
-    inline details::option flag (
-        std::string_view long_option,
-        bool&            value,
-        std::string_view description
-    )
-    {
-        using namespace details;
-
-        return {
-            .long_option = long_option,
-            .description = description,
-            .target      = &value,
-            .is_required = false,
-            .is_flag     = true,
-            .assign      = [] (std::string_view, void* target) -> std::errc 
-            {
-                auto& value = *static_cast<bool*>(target);
-                value = true;
-                return {};
-            }
-        };
-    }
-
-//----------------------------------------------------------------------------------------------------------------
-
-    template<value_type T>
-    inline details::option value (
-        std::string_view long_option,
-        std::vector<T>&  values,
-        std::string_view description, 
-        bool             is_required
-    )
-    {
-        using namespace details;
-
-        return {
-            .long_option = long_option,
-            .description = description,
-            .target      = &values,
-            .is_required = is_required,
-            .is_flag     = false,
-            .assign = [] (std::string_view arg, void* target) -> std::errc
+        template<class T>
+        inline option value(option opt, std::vector<T>& values)
+        {
+            opt.target  = &values;
+            opt.is_flag = false;
+            opt.assign  = [] (std::string_view arg, void* target) -> std::errc
             {
                 std::vector<T> tmp;
 
@@ -214,8 +183,103 @@ namespace tinycli
                 auto& value = *static_cast<std::vector<T>*>(target);
                 value = std::move(tmp);
                 return {};
-            }
-        };
+            };
+
+            return opt;
+        }
+    }
+    
+//----------------------------------------------------------------------------------------------------------------
+
+    template<value_type T> 
+    inline details::option value(char short_option, T& value, std::string_view description, bool is_required)
+    {
+        return details::value({
+            .short_option   = short_option,
+            .description    = description,
+            .is_required    = is_required
+        }, value);
+    }
+
+    template<value_type T> 
+    inline details::option value(std::string_view long_option, T& value, std::string_view description, bool is_required)
+    {
+        return details::value({
+            .long_option    = long_option,
+            .description    = description,
+            .is_required    = is_required
+        }, value);
+    }
+
+    template<value_type T> 
+    details::option value(char short_option, std::string_view long_option, T& value, std::string_view description, bool is_required)
+    {
+        return details::value({
+            .short_option   = short_option,
+            .long_option    = long_option,
+            .description    = description,
+            .is_required    = is_required
+        }, value);
+    }
+
+//----------------------------------------------------------------------------------------------------------------
+
+    template<value_type T> 
+    details::option value(char short_option, std::vector<T>& value, std::string_view description, bool is_required)
+    {
+        return details::value({
+            .short_option   = short_option,
+            .description    = description,
+            .is_required    = is_required
+        }, value);
+    }
+
+    template<value_type T> 
+    details::option value(std::string_view long_option, std::vector<T>& value, std::string_view description, bool is_required)
+    {
+        return details::value({
+            .long_option    = long_option,
+            .description    = description,
+            .is_required    = is_required
+        }, value);
+    }
+
+    template<value_type T> 
+    details::option value(char short_option, std::string_view long_option, std::vector<T>& value, std::string_view description, bool is_required)
+    {
+        return details::value({
+            .short_option   = short_option,
+            .long_option    = long_option,
+            .description    = description,
+            .is_required    = is_required
+        }, value);
+    }
+
+//----------------------------------------------------------------------------------------------------------------
+
+    inline details::option flag(char short_option, bool& value, std::string_view description)
+    {
+        return details::value({
+            .short_option = short_option,
+            .description  = description
+        }, value);
+    }
+
+    inline details::option flag(std::string_view long_option, bool& value, std::string_view description)
+    {
+        return details::value({
+            .long_option  = long_option,
+            .description  = description
+        }, value);
+    }
+
+    inline details::option flag(char short_option, std::string_view long_option, bool& value, std::string_view description)
+    {
+        return details::value({
+            .short_option = short_option,
+            .long_option  = long_option,
+            .description  = description
+        }, value);
     }
 
 //----------------------------------------------------------------------------------------------------------------
