@@ -43,7 +43,7 @@ jobs:
             cxx_compiler: clang++-20
             name: Ubuntu-24.04-Clang20ffastmath
             packages: clang-20
-            extra_cmake: '-DTINYCLI_ENABLE_SANITIZERS=ON -DCMAKE_CXX_FLAGS="-ffast-math"'
+            extra_cmake: '-DTINYCLI_ENABLE_SANITIZERS=ON -DCMAKE_CXX_FLAGS="-ffast-math -fno-finite-math-only"'
 
     name: ${{ matrix.name }}
     steps:
