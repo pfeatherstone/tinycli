@@ -31,20 +31,20 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force build/test-results | Out-Null
-          build\RelWithDebInfo\tinycli.tests.exe --reporters=junit --out=build/test-results/tinycli-tests-${{ matrix.name }}.xml
+          build\RelWithDebInfo\tinycli.tests.exe --reporters=junit --out=build/test-results/tinycli-tests-windows-msvc.xml
 
       - name: Upload JUnit XML artifact
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: junit-${{ matrix.name }}
+          name: junit-windows-msvc
           path: build/test-results/*.xml
 
       - name: Test Report
         uses: dorny/test-reporter@v3
         if: ${{ always() }}
         with:
-          name: Unit Tests (${{ matrix.os }})
-          path: build/test-results/tinycli-tests-${{ matrix.name }}.xml
+          name: Unit Tests (Windows MSVC)
+          path: build/test-results/tinycli-tests-windows-msvc.xml
           reporter: java-junit
           fail-on-error: "false"

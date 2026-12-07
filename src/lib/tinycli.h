@@ -115,7 +115,7 @@ namespace tinycli
         {
             opt.target  = &value;
             opt.is_flag = std::same_as<T,bool>;
-            opt.assign  = [] (std::string_view arg, void* target) -> std::errc
+            opt.assign  = [] ([[maybe_unused]] std::string_view arg, void* target) -> std::errc
             {
                 auto& value = *static_cast<T*>(target);
 
