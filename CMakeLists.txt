@@ -13,11 +13,6 @@ set(IS_MSVC     "$<CXX_COMPILER_ID:MSVC>")
 set(IS_NOT_MSVC "$<NOT:${IS_MSVC}>")
 set(IS_X86      "$<IN_LIST:$<LOWER_CASE:${CMAKE_SYSTEM_PROCESSOR}>,x86_64;amd64;i386;i486;i586;i686>")
 
-function(enable_sanitizers target)
-  target_compile_options(${target} PUBLIC $<$<OR:${IS_GCC},${IS_CLANG}>:-fsanitize=address,undefined;-fno-omit-frame-pointer;-fno-sanitize-recover=undefined>)
-  target_link_options(${target} PUBLIC $<$<OR:${IS_GCC},${IS_CLANG}>:-fsanitize=address,undefined>)
-endfunction()
-
 # Library
 add_library(tiny_cli STATIC src/lib/tinycli.cpp)
 add_library(tiny_cli::tiny_cli ALIAS tiny_cli)
@@ -48,5 +43,7 @@ if (TINYCLI_BUILD_TESTS)
 endif()
 
 # Sanitizers
-if (ENCODEC_ENABLE_SANITIZERS)
+if (TINYCLI_ENABLE_SANITIZERS)
+  target_compile_options(tinycli PUBLIC $<$<OR:${IS_GCC},${IS_CLANG}>:-fsanitize=address,undefined;-fno-omit-frame-pointer;-fno-sanitize-recover=undefined>)
+  target_link_options(tinycli PUBLIC $<$<OR:${IS_GCC},${IS_CLANG}>:-fsanitize=address,undefined>)
 endif()

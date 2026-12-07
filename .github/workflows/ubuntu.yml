@@ -25,25 +25,25 @@ jobs:
             cxx_compiler: g++
             name: Ubuntu-22.04-GCC
             packages: gcc g++
-            extra_cmake: '-DCHRONY_ENABLE_SANITIZERS=ON'
+            extra_cmake: '-DTINYCLI_ENABLE_SANITIZERS=ON'
           - os: ubuntu-22.04
             c_compiler: clang
             cxx_compiler: clang++
             name: Ubuntu-22.04-Clang
             packages: clang libc++-dev libc++abi-dev
-            extra_cmake: '-DCHRONY_ENABLE_SANITIZERS=OFF -DCMAKE_CXX_FLAGS="-stdlib=libc++" -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++"'
+            extra_cmake: '-DTINYCLI_ENABLE_SANITIZERS=OFF -DCMAKE_CXX_FLAGS="-stdlib=libc++" -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++"'
           - os: ubuntu-24.04
             c_compiler: gcc
             cxx_compiler: g++
             name: Ubuntu-24.04-GCC
             packages: gcc g++
-            extra_cmake: '-DCHRONY_ENABLE_SANITIZERS=ON'
+            extra_cmake: '-DTINYCLI_ENABLE_SANITIZERS=ON'
           - os: ubuntu-24.04
             c_compiler: clang-20
             cxx_compiler: clang++-20
             name: Ubuntu-24.04-Clang20ffastmath
             packages: clang-20
-            extra_cmake: '-DCHRONY_ENABLE_SANITIZERS=ON -DCMAKE_CXX_FLAGS="-ffast-math -fno-finite-math-only"'
+            extra_cmake: '-DTINYCLI_ENABLE_SANITIZERS=ON -DCMAKE_CXX_FLAGS="-ffast-math"'
 
     name: ${{ matrix.name }}
     steps:
