@@ -1,4 +1,5 @@
 #include <string>
+#include <array>
 #include <tinycli.h>
 
 int main(int argc, const char* const argv[])
